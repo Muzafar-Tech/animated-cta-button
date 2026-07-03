@@ -3,353 +3,375 @@ import {
   motion,
   useMotionValue,
   useSpring,
-  useTransform,
 } from "framer-motion";
 import { Icon } from "@iconify/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { MouseEvent } from "react";
 import logo from "./assets/muzafar-tech-logo-navbar.png";
 
-function productImages(seed: string, count: number) {
-  return Array.from(
-    { length: count },
-    (_, i) => `https://picsum.photos/seed/${seed}-${i}/700/700`,
-  );
+function useMagnetic(strength = 0.3) {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const sx = useSpring(x, { stiffness: 150, damping: 12, mass: 0.4 });
+  const sy = useSpring(y, { stiffness: 150, damping: 12, mass: 0.4 });
+
+  function onMouseMove(e: MouseEvent<HTMLElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    x.set((e.clientX - rect.left - rect.width / 2) * strength);
+    y.set((e.clientY - rect.top - rect.height / 2) * strength);
+  }
+  function onMouseLeave() {
+    x.set(0);
+    y.set(0);
+  }
+
+  return { x: sx, y: sy, onMouseMove, onMouseLeave };
 }
 
-const products = [
-  {
-    name: "Aurora Sneakers",
-    price: "$129",
-    rating: 5,
-    images: productImages("aurora-sneaker", 5),
-  },
-  {
-    name: "Nimbus Backpack",
-    price: "$89",
-    rating: 4,
-    images: productImages("nimbus-backpack", 5),
-  },
-  {
-    name: "Halo Smartwatch",
-    price: "$199",
-    rating: 5,
-    images: productImages("halo-smartwatch", 5),
-  },
-];
-
-const AUTO_ADVANCE_MS = 4500;
-
-// ---------------------------------------------------------------------------
-// Logo-matched hero header — consistent with the rest of the demo series
-// ---------------------------------------------------------------------------
 function LogoBadge() {
   return (
-    <div className="relative mx-auto mb-8 w-fit">
-      {/* Purple Glow */}
-      <div className="absolute inset-0 rounded-full bg-purple-500/20 blur-3xl" />
-
+    <div className="relative mx-auto mb-8 w-fit cursor-pointer">
+      <motion.div
+        className="absolute inset-0 rounded-full"
+        animate={{ rotate: 360 }}
+        transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
+        style={{
+          background:
+            "conic-gradient(from 0deg, transparent, rgba(192,132,252,0.6), transparent 60%)",
+          filter: "blur(8px)",
+        }}
+      />
+      <motion.div
+        animate={{ opacity: [0.3, 0.7, 0.3], scale: [1, 1.06, 1] }}
+        transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute inset-0 rounded-full bg-purple-500/25 blur-2xl"
+      />
       <motion.img
         src={logo}
         alt="Muzafar Tech"
         initial={{ opacity: 0, scale: 0.7, y: -20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
+        animate={{ opacity: 1, scale: 1, y: [0, -6, 0] }}
         transition={{
-          duration: 0.8,
-          type: "spring",
-          stiffness: 120,
+          opacity: { duration: 0.6 },
+          scale: { duration: 0.6, type: "spring", stiffness: 120 },
+          y: { duration: 3.4, repeat: Infinity, ease: "easeInOut", delay: 0.6 },
         }}
-        whileHover={{
-          scale: 1.05,
-          rotate: -2,
-        }}
-        className="relative z-10 mx-auto w-32 md:w-40 drop-shadow-[0_0_35px_rgba(168,85,247,0.45)]"
+        whileHover={{ scale: 1.08, rotate: -4 }}
+        className="relative z-10 mx-auto w-28 drop-shadow-[0_0_35px_rgba(168,85,247,0.5)] md:w-32"
       />
     </div>
   );
 }
 
-function BrandWordmark() {
+function SectionLabel({ n, title }: { n: string; title: string }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.15, duration: 0.6 }}
-      className="mb-8 flex flex-col items-center"
+      initial={{ opacity: 0, y: 8 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      className="mb-3 flex items-center gap-2"
     >
-      <span className="text-sm font-bold tracking-[0.35em] text-white/90">
-        MUZAFAR
+      <span className="flex h-5 w-5 items-center justify-center rounded-full border border-purple-400/40 text-[10px] font-semibold text-purple-300">
+        {n}
       </span>
-      <div className="mt-1 flex items-center gap-2">
-        <motion.span
-          initial={{ width: 0 }}
-          animate={{ width: 20 }}
-          transition={{ delay: 0.5, duration: 0.4 }}
-          className="h-px bg-purple-400/60"
-        />
-        <span className="text-xs font-semibold tracking-[0.4em] text-purple-400">
-          TECH
-        </span>
-        <motion.span
-          initial={{ width: 0 }}
-          animate={{ width: 20 }}
-          transition={{ delay: 0.5, duration: 0.4 }}
-          className="h-px bg-purple-400/60"
-        />
-      </div>
+      <span className="text-xs uppercase tracking-[0.2em] text-white/40">
+        {title}
+      </span>
     </motion.div>
   );
 }
 
-// ---------------------------------------------------------------------------
-// Directional slide variants for the image carousel — direction is passed in
-// as `custom` so AnimatePresence knows which way to animate in/out.
-// ---------------------------------------------------------------------------
-const slideVariants = {
-  enter: (dir: number) => ({ x: dir > 0 ? 40 : -40, opacity: 0, scale: 0.97 }),
-  center: { x: 0, opacity: 1, scale: 1 },
-  exit: (dir: number) => ({ x: dir > 0 ? -40 : 40, opacity: 0, scale: 0.97 }),
-};
+// =============================================================================
+// BUTTON 1 — "Get a Free Quote"
+// Function: contact/lead action. Idle -> loading -> success, pill morphs to
+// a circle, animated shimmer sweep runs across the gradient the whole time.
+// =============================================================================
+type QuoteStatus = "idle" | "loading" | "done";
 
-export default function App() {
-  const [productIndex, setProductIndex] = useState(0);
-  const [imageIndex, setImageIndex] = useState(0);
-  const [direction, setDirection] = useState(1);
-  const [hovered, setHovered] = useState(false);
-  const [barKey, setBarKey] = useState(0); // remounts the progress bar to restart its fill
+function QuoteButton() {
+  const [status, setStatus] = useState<QuoteStatus>("idle");
+  const mag = useMagnetic(0.2);
 
-  const product = products[productIndex];
-
-  // 3D pointer-tilt on the whole showcase frame
-  const rx = useMotionValue(0);
-  const ry = useMotionValue(0);
-  const rotateX = useSpring(useTransform(ry, [-60, 60], [6, -6]), {
-    stiffness: 200,
-    damping: 20,
-  });
-  const rotateY = useSpring(useTransform(rx, [-60, 60], [-6, 6]), {
-    stiffness: 200,
-    damping: 20,
-  });
-
-  function handleTilt(e: MouseEvent<HTMLDivElement>) {
-    const rect = e.currentTarget.getBoundingClientRect();
-    rx.set(e.clientX - rect.left - rect.width / 2);
-    ry.set(e.clientY - rect.top - rect.height / 2);
+  function handleClick() {
+    if (status !== "idle") return;
+    setStatus("loading");
+    setTimeout(() => setStatus("done"), 1500);
+    setTimeout(() => setStatus("idle"), 3000);
   }
-  function resetTilt() {
-    rx.set(0);
-    ry.set(0);
-  }
-
-  function goToProduct(next: number) {
-    setDirection(next > productIndex ? 1 : -1);
-    setProductIndex((next + products.length) % products.length);
-    setImageIndex(0);
-    setBarKey((k) => k + 1);
-  }
-
-  function nextImage() {
-    setDirection(1);
-    setImageIndex((i) => (i + 1) % product.images.length);
-  }
-  function prevImage() {
-    setDirection(-1);
-    setImageIndex(
-      (i) => (i - 1 + product.images.length) % product.images.length,
-    );
-  }
-
-  // When a product finishes its auto-advance timer (progress bar completes),
-  // move to the next product — but only if the user isn't hovering.
-  function handleBarComplete() {
-    if (hovered) return;
-    goToProduct(productIndex + 1);
-  }
-
-  // Reset the progress bar whenever the product changes for any reason
-  useEffect(() => {
-    setBarKey((k) => k + 1);
-  }, [productIndex]);
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center gap-10 overflow-hidden bg-black px-6 py-16">
-      <div className="pointer-events-none absolute left-1/2 top-16 h-72 w-72 -translate-x-1/2 rounded-full bg-purple-600/20 blur-[100px]" />
+    <motion.button
+      onMouseMove={mag.onMouseMove}
+      onMouseLeave={mag.onMouseLeave}
+      style={{ x: mag.x, y: mag.y }}
+      onClick={handleClick}
+      whileTap={{ scale: 0.95 }}
+      animate={{ width: status === "idle" ? 232 : 56 }}
+      transition={{ type: "spring", stiffness: 260, damping: 22 }}
+      className="relative flex h-14 cursor-pointer items-center justify-center overflow-hidden rounded-full font-medium text-white shadow-[0_0_35px_rgba(168,85,247,0.35)]"
+    >
+      {/* animated shimmer gradient */}
+      <motion.span
+        className="absolute inset-0"
+        style={{
+          backgroundImage:
+            "linear-gradient(90deg, #7e22ce, #d946ef, #7e22ce, #d946ef)",
+          backgroundSize: "300% 100%",
+        }}
+        animate={{ backgroundPositionX: ["0%", "150%"] }}
+        transition={{ duration: 3.5, repeat: Infinity, ease: "linear" }}
+      />
+
+      <span className="relative z-10 flex items-center gap-2">
+        <AnimatePresence mode="wait">
+          {status === "idle" && (
+            <motion.span
+              key="idle"
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              className="flex items-center gap-2"
+            >
+              <Icon icon="mdi:send-outline" width={17} />
+              Get a Free Quote
+            </motion.span>
+          )}
+          {status === "loading" && (
+            <motion.span
+              key="loading"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, rotate: 360 }}
+              exit={{ opacity: 0 }}
+              transition={{
+                rotate: { repeat: Infinity, duration: 0.8, ease: "linear" },
+              }}
+            >
+              <Icon icon="mdi:loading" width={20} />
+            </motion.span>
+          )}
+          {status === "done" && (
+            <motion.span
+              key="done"
+              initial={{ opacity: 0, scale: 0.4 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ type: "spring", stiffness: 320, damping: 16 }}
+            >
+              <Icon icon="mdi:check-bold" width={20} />
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </span>
+    </motion.button>
+  );
+}
+
+// =============================================================================
+// BUTTON 2 — "View My Work"
+// Function: portfolio/brand intro action. On click, the button performs a
+// shared-layout "magic move" — it morphs in place into a welcome panel
+// instead of opening a separate modal. Click the X to morph back.
+// =============================================================================
+function WelcomeButton() {
+  const [open, setOpen] = useState(false);
+  const mag = useMagnetic(open ? 0 : 0.18);
+
+  return (
+    <motion.div
+      layout
+      onMouseMove={open ? undefined : mag.onMouseMove}
+      onMouseLeave={open ? undefined : mag.onMouseLeave}
+      style={{ x: mag.x, y: mag.y }}
+      className="relative h-14 w-[19rem]"
+    >
+      <motion.button
+        layout
+        onClick={() => setOpen(true)}
+        whileTap={{ scale: 0.96 }}
+        animate={{ opacity: open ? 0 : 1 }}
+        style={{ pointerEvents: open ? "none" : "auto" }}
+        transition={{ type: "spring", stiffness: 260, damping: 22 }}
+        className="absolute inset-0 flex cursor-pointer items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 font-medium text-white backdrop-blur-md"
+      >
+        <Icon
+          icon="mdi:rocket-launch-outline"
+          width={18}
+          className="text-purple-300"
+        />
+        View My Work
+      </motion.button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            layout
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.92 }}
+            transition={{ type: "spring", stiffness: 260, damping: 22 }}
+            className="absolute inset-0 flex items-center gap-3 rounded-full border border-purple-400/40 bg-gradient-to-r from-purple-600 to-fuchsia-600 px-5 shadow-[0_0_35px_rgba(168,85,247,0.5)]"
+          >
+            <motion.div
+              initial={{ opacity: 0, rotate: -90, scale: 0.5 }}
+              animate={{ opacity: 1, rotate: 0, scale: 1 }}
+              transition={{ delay: 0.1, type: "spring", stiffness: 260 }}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-black/25"
+            >
+              <img src={logo} alt="" className="h-5 w-5 object-contain" />
+            </motion.div>
+
+            <motion.span
+              initial={{ opacity: 0, x: -8 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.18 }}
+              className="flex-1 text-sm font-semibold leading-tight text-white"
+            >
+              Welcome to Muzafar Tech
+              <span className="block text-xs font-normal text-white/80">
+                Design &amp; Code
+              </span>
+            </motion.span>
+
+            <button
+              onClick={() => setOpen(false)}
+              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-black/25 text-white transition-colors hover:bg-black/40"
+            >
+              <Icon icon="mdi:close" width={16} />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
+// =============================================================================
+// BUTTON 3 — "Follow for more"
+// Function: social growth action. Icon morphs (plus -> check), a burst of
+// particles fires outward, the label swaps, and the follower count animates
+// up — four feedback signals firing together on one click.
+// =============================================================================
+function FollowButton() {
+  const [following, setFollowing] = useState(false);
+  const [burstKey, setBurstKey] = useState(0);
+  const mag = useMagnetic(0.22);
+
+  const baseCount = 1283;
+  const count = following ? baseCount + 1 : baseCount;
+  const particles = Array.from({ length: 8 });
+
+  function toggle() {
+    setFollowing((f) => !f);
+    setBurstKey((k) => k + 1);
+  }
+
+  return (
+    <motion.button
+      onMouseMove={mag.onMouseMove}
+      onMouseLeave={mag.onMouseLeave}
+      style={{ x: mag.x, y: mag.y }}
+      onClick={toggle}
+      whileTap={{ scale: 0.95 }}
+      className={`relative flex h-14 w-56 cursor-pointer items-center justify-center gap-2 overflow-visible rounded-full border font-medium transition-colors duration-300 ${
+        following
+          ? "border-purple-400/50 bg-purple-500/15 text-purple-200"
+          : "border-white/15 bg-white/5 text-white"
+      }`}
+    >
+      {/* particle burst, replays every toggle via the key */}
+      <AnimatePresence>
+        {following && (
+          <motion.span
+            key={burstKey}
+            className="pointer-events-none absolute inset-0"
+          >
+            {particles.map((_, i) => {
+              const angle = (i / particles.length) * Math.PI * 2;
+              return (
+                <motion.span
+                  key={i}
+                  initial={{ opacity: 1, x: 0, y: 0, scale: 0.5 }}
+                  animate={{
+                    opacity: 0,
+                    x: Math.cos(angle) * 48,
+                    y: Math.sin(angle) * 48,
+                    scale: 1,
+                  }}
+                  transition={{ duration: 0.6, ease: "easeOut" }}
+                  className="absolute left-1/2 top-1/2 h-1.5 w-1.5 rounded-full bg-purple-300"
+                />
+              );
+            })}
+          </motion.span>
+        )}
+      </AnimatePresence>
+
+      <motion.span
+        key={following ? "check" : "plus"}
+        initial={{ scale: 0.4, rotate: -90, opacity: 0 }}
+        animate={{ scale: 1, rotate: 0, opacity: 1 }}
+        transition={{ type: "spring", stiffness: 300, damping: 15 }}
+      >
+        <Icon
+          icon={following ? "mdi:check-bold" : "mdi:account-plus-outline"}
+          width={18}
+        />
+      </motion.span>
+
+      <span>{following ? "Following" : "Follow for more"}</span>
+
+      <AnimatePresence mode="popLayout">
+        <motion.span
+          key={count}
+          initial={{ y: 8, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: -8, opacity: 0 }}
+          transition={{ duration: 0.25 }}
+          className="text-xs text-white/50"
+        >
+          {count.toLocaleString()}
+        </motion.span>
+      </AnimatePresence>
+    </motion.button>
+  );
+}
+
+// =============================================================================
+// App — three buttons stacked vertically, each with its own function,
+// its own animation language, and a short label explaining what it proves
+// (useful for narrating the reel while recording).
+// =============================================================================
+export default function App() {
+  return (
+    <div className="relative flex min-h-screen flex-col items-center justify-center gap-14 overflow-hidden bg-black px-6 py-20">
+      <div className="pointer-events-none absolute left-1/2 top-16 h-72 w-72 -translate-x-1/2 rounded-full bg-purple-600/20 blur-[110px]" />
 
       <div className="relative z-10 text-center">
         <LogoBadge />
-        <BrandWordmark />
         <p className="mb-1 text-sm uppercase tracking-[0.3em] text-purple-400">
-          Product Showcase
+          Micro-interactions
         </p>
         <h1 className="text-2xl font-semibold text-white md:text-3xl">
-          Hover. Pause. Explore.
+          Every Button Has a Job. And a Feeling.
         </h1>
       </div>
 
-      {/* ---- Showcase frame ---- */}
-      <motion.div
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => {
-          setHovered(false);
-          resetTilt();
-        }}
-        onMouseMove={handleTilt}
-        style={{ rotateX, rotateY, transformPerspective: 1000 }}
-        className="group relative z-10 w-[22rem] rounded-[2rem] border border-white/10 bg-white/[0.04] p-5 backdrop-blur-xl"
-      >
-        {/* ambient product-color glow */}
-        <motion.div
-          key={`glow-${productIndex}`}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.45 }}
-          transition={{ duration: 0.6 }}
-          className="pointer-events-none absolute -inset-6 -z-10 rounded-[2.5rem] bg-gradient-to-br from-purple-600 to-fuchsia-500 blur-3xl"
-        />
-
-        {/* per-product progress dots + fill bars (Instagram-story style) */}
-        <div className="mb-4 flex gap-1.5">
-          {products.map((_, i) => (
-            <div
-              key={i}
-              className="h-1 flex-1 overflow-hidden rounded-full bg-white/10"
-            >
-              {i === productIndex ? (
-                <div
-                  key={barKey}
-                  onAnimationEnd={handleBarComplete}
-                  className="h-full rounded-full bg-purple-400"
-                  style={{
-                    animation: `fill-bar ${AUTO_ADVANCE_MS}ms linear forwards`,
-                    animationPlayState: hovered ? "paused" : "running",
-                  }}
-                />
-              ) : (
-                <div
-                  className={`h-full rounded-full ${i < productIndex ? "w-full bg-purple-400/50" : "w-0"}`}
-                />
-              )}
-            </div>
-          ))}
+      <div className="relative z-10 flex flex-col items-center gap-10">
+        <div className="flex flex-col items-center">
+          <SectionLabel n="1" title="Lead Action · Loading → Success" />
+          <QuoteButton />
         </div>
 
-        {/* image stage */}
-        <div className="relative h-80 w-full overflow-hidden rounded-2xl bg-black">
-          <AnimatePresence mode="wait" custom={direction}>
-            <motion.img
-              key={`${productIndex}-${imageIndex}`}
-              src={product.images[imageIndex]}
-              alt={`${product.name} view ${imageIndex + 1}`}
-              custom={direction}
-              variants={slideVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: 0.4, ease: "easeOut" }}
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-          </AnimatePresence>
-
-          {/* dark gradient for readability */}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
-
-          {/* nav arrows — only interactive while hovered, fade+scale in */}
-          <motion.button
-            aria-label="Previous image"
-            onClick={prevImage}
-            initial={false}
-            animate={{ opacity: hovered ? 1 : 0, x: hovered ? 0 : -8 }}
-            transition={{ duration: 0.25 }}
-            className="cursor-pointer absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur-md"
-          >
-            <Icon icon="mdi:chevron-left" width={20} />
-          </motion.button>
-          <motion.button
-            aria-label="Next image"
-            onClick={nextImage}
-            initial={false}
-            animate={{ opacity: hovered ? 1 : 0, x: hovered ? 0 : 8 }}
-            transition={{ duration: 0.25 }}
-            className="cursor-pointer absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur-md"
-          >
-            <Icon icon="mdi:chevron-right" width={20} />
-          </motion.button>
-
-          {/* image counter */}
-          <div className="absolute right-3 top-3 rounded-full bg-black/50 px-2.5 py-1 text-xs text-white/80 backdrop-blur-md">
-            {imageIndex + 1} / {product.images.length}
-          </div>
-
-          {/* per-image dot indicators */}
-          <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
-            {product.images.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => {
-                  setDirection(i > imageIndex ? 1 : -1);
-                  setImageIndex(i);
-                }}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  i === imageIndex ? "w-5 bg-purple-300" : "w-1.5 bg-white/40"
-                }`}
-              />
-            ))}
-          </div>
+        <div className="flex flex-col items-center">
+          <SectionLabel n="2" title="Brand Reveal · Shared-Layout Morph" />
+          <WelcomeButton />
         </div>
 
-        {/* product info */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={productIndex}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.35 }}
-            className="mt-4 flex items-center justify-between px-1"
-          >
-            <div>
-              <h2 className="text-lg font-semibold text-white">
-                {product.name}
-              </h2>
-              <div className="mt-0.5 flex gap-0.5">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Icon
-                    key={i}
-                    icon="mdi:star"
-                    width={13}
-                    className={
-                      i < product.rating ? "text-purple-300" : "text-white/15"
-                    }
-                  />
-                ))}
-              </div>
-            </div>
-            <span className="text-lg font-semibold text-purple-300">
-              {product.price}
-            </span>
-          </motion.div>
-        </AnimatePresence>
-      </motion.div>
-
-      {/* product switcher dots */}
-      <div className="relative z-10 flex gap-2">
-        {products.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => goToProduct(i)}
-            className={`h-2 rounded-full transition-all duration-300 ${
-              i === productIndex ? "w-6 bg-purple-400" : "w-2 bg-white/20"
-            }`}
-          />
-        ))}
+        <div className="flex flex-col items-center">
+          <SectionLabel n="3" title="Social Growth · Particle Burst + Count" />
+          <FollowButton />
+        </div>
       </div>
-
-      <style>{`
-        @keyframes fill-bar {
-          from { width: 0%; }
-          to { width: 100%; }
-        }
-      `}</style>
     </div>
   );
 }

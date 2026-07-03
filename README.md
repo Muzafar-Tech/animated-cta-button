@@ -1,23 +1,23 @@
-# 🚀 Product Showcase
+# 🚀 Animated CTA Button
 
-A premium **Animated Product Showcase** built with **React, TypeScript, Vite, Tailwind CSS v4, and Framer Motion**.
+A premium collection of **Animated Call-to-Action (CTA) Buttons** built with **React, TypeScript, Vite, Tailwind CSS v4, and Framer Motion**.
 
-This project demonstrates a modern product presentation experience featuring smooth animations, an interactive image carousel, 3D hover effects, auto-sliding products, and premium UI design inspired by high-end eCommerce websites.
+This project demonstrates modern button micro-interactions including loading states, success animations, magnetic hover effects, shared layout transitions, particle bursts, and premium UI design commonly found in high-end SaaS products and landing pages.
 
 ---
 
 ## ✨ Features
 
 - 🚀 Smooth Framer Motion animations
-- 🖼️ Interactive product image carousel
-- 🎯 3D hover tilt effect
-- ⏸️ Auto-play with hover pause
+- 🎯 Magnetic hover interactions
+- ⚡ Animated loading & success states
+- 💥 Particle burst effects
+- 🔄 Shared layout morph transitions
+- 🌈 Animated gradient backgrounds
 - 💎 Glassmorphism UI
-- 🌈 Beautiful gradient glow effects
-- ⭐ Animated rating display
 - 📱 Fully responsive
-- ⚡ Fast performance with Vite
 - 🎨 Premium modern UI
+- ⚙️ Built with React + TypeScript
 
 ---
 
@@ -37,13 +37,13 @@ This project demonstrates a modern product presentation experience featuring smo
 ### Clone the repository
 
 ```bash
-git clone https://github.com/Muzafar-Tech/product-showcase.git
+git clone https://github.com/Muzafar-Tech/animated-cta-button.git
 ```
 
 ### Navigate to the project
 
 ```bash
-cd product-showcase
+cd animated-cta-button
 ```
 
 ### Install dependencies
@@ -84,29 +84,29 @@ package.json
 
 ## 🎯 What this project demonstrates
 
-This project focuses on building premium animated product experiences using modern frontend technologies.
+This project focuses on creating premium CTA button experiences using modern frontend technologies.
 
 It showcases:
 
-- Product Image Carousel
-- Auto Sliding Products
-- 3D Mouse Tilt
-- Interactive Hover Effects
+- Magnetic Hover Effects
+- Loading & Success Animations
+- Shared Layout Morphing
+- Particle Burst Effects
+- Animated Gradients
 - Glassmorphism
-- Motion Design
 - Micro Interactions
-- Responsive Layout
+- Responsive UI
 - Component-Based Architecture
 
 ---
 
 ## 💡 Perfect For
 
-- eCommerce Websites
-- Product Landing Pages
+- SaaS Landing Pages
 - Startup Websites
-- SaaS Products
 - Portfolio Projects
+- Business Websites
+- Dashboard Interfaces
 - UI Inspiration
 - React Learning
 
